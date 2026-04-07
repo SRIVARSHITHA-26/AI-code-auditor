@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Scan your code for security vulnerabilities">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Scan Code - SecureCode AI</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    
+    <style>
+        /* IDE-Style Scanner Interface */
+        .scanner-workspace {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0 3rem;
+        }
+        
+        .scanner-header {
+            margin-bottom: 1.5rem;
+        }
+        
+        .scanner-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .scanner-subtitle {
+            font-size: 0.95rem;
+            color: #6c757d;
+            font-weight: 400;
+        }
+        
+        /* IDE-Style Card */
+        .ide-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        
+        /* Segmented Control Tabs */
+        .segmented-control {
+            display: inline-flex;
+            background: #f1f3f5;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 3px;
+            margin-bottom: 1.25rem;
+        }
+        
+        .segment-button {
+            padding: 0.5rem 1.25rem;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .segment-button:hover:not(.active) {
+            color: #212529;
+            background: rgba(255,255,255,0.4);
+        }
+        
+        .segment-button.active {
+            background: #ffffff;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        /* Dark Code Editor */
+        .code-editor-container {
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 1rem 0;
+            border: 1px solid #2d2d30;
+        }
+        
+        .code-editor-header {
+            background: #2d2d30;
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .code-editor-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+        
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+        
+        .code-editor-title {
+            font-size: 0.75rem;
+            color: #999;
+            margin-left: 0.5rem;
+        }
+        
+        #codeTextarea {
+            background: #1e1e1e !important;
+            color: #d4d4d4 !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 0.875rem !important;
+            line-height: 1.6 !important;
+            border: none !important;
+            padding: 1rem !important;
+            resize: vertical;
+            min-height: 400px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            display: block;
+        }
+        
+        #codeTextarea::placeholder {
+            color: #6a6a6a !important;
+        }
+        
+        #codeTextarea:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        
+        /* Tab Content Show/Hide */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Enhanced Drop Zone */
+        .upload-zone {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 1rem 0;
+        }
+        
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+        
+        .upload-zone.drag-over {
+            border-color: #667eea;
+            background: #e7eaff;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 0.75rem;
+            opacity: 0.6;
+        }
+        
+        .upload-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #212529;
+        }
+        
+        .upload-hint {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        
+        /* Premium Gradient Scan Button */
+        .scan-btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.875rem 2rem;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.25rem 0 0;
+        }
+        
+        .scan-btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+        
+        .scan-btn-gradient:active {
+            transform: translateY(0);
+        }
+        
+        /* Compact Language Selector */
+        .language-selector {
+            margin: 1rem 0;
+        }
+        
+        .language-selector label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .language-selector select {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.875rem;
+            color: #212529;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+        
+        .language-selector select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* Compact Info Alert */
+        .info-banner {
+            background: linear-gradient(135deg, #e7eaff 0%, #f0f2ff 100%);
+            border: 1px solid #c5cbf5;
+            border-radius: 8px;
+            padding: 0.875rem 1rem;
+            margin: 1rem 0 0;
+            display: flex;
+            gap: 0.75rem;
+            align-items: start;
+        }
+        
+        .info-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .info-content {
+            font-size: 0.875rem;
+            color: #495057;
+            line-height: 1.5;
+        }
+        
+        .info-content strong {
+            color: #212529;
+        }
+        
+        /* Features Section */
+        .features-grid {
+            margin-top: 2.5rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .feature-item {
+            text-align: center;
+            padding: 1.25rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            background: #f8f9fa;
+            transform: translateY(-4px);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+        
+        .feature-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: #212529;
+        }
+        
+        .feature-desc {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin: 0;
+        }
+        
+        /* Card Padding */
+        .ide-card-content {
+            padding: 1.75rem;
+        }
+        
+        /* Footer Spacing */
+        .footer {
+            margin-top: 4rem;
+        }
+        
+        /* Trial Banner Styles */
+        .trial-banner {
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            margin-bottom: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .trial-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 currentColor;
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3);
+            }
+        }
+        
+        .trial-active {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border: 2px solid #90caf9;
+            color: #1565c0;
+        }
+        
+        .trial-warning {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffe8cc 100%);
+            border: 2px solid #ffb74d;
+            color: #e65100;
+        }
+        
+        .trial-warning::before {
+            background: linear-gradient(90deg, #ff9800, #ffc107, #ff9800);
+        }
+        
+        .trial-exhausted {
+            background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%);
+            border: 2px solid #ef5350;
+            color: #c62828;
+        }
+        
+        .trial-exhausted::before {
+            background: linear-gradient(90deg, #f44336, #e91e63, #f44336);
+        }
+        
+        .trial-banner:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .trial-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .trial-icon {
+            font-size: 2rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .trial-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        
+        .trial-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .trial-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 0.5rem;
+            font-weight: 800;
+            font-size: 1.3rem;
+            border-radius: 8px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .trial-active .trial-count {
+            background: #1976d2;
+            color: white;
+            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.4);
+        }
+        
+        .trial-warning .trial-count {
+            background: #ff9800;
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.5);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        .trial-exhausted .trial-count {
+            background: #f44336;
+            color: white;
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.5);
+            animation: pulse 1s ease-in-out infinite;
+        }
+        
+        .trial-action {
+            padding: 0.65rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .trial-active .trial-action {
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+        }
+        
+        .trial-active .trial-action:hover {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+        }
+        
+        .trial-warning .trial-action,
+        .trial-exhausted .trial-action {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .trial-warning .trial-action:hover,
+        .trial-exhausted .trial-action:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .scanner-title {
+                font-size: 1.5rem;
+            }
+            
+            .ide-card-content {
+                padding: 1.25rem;
+            }
+            
+            #codeTextarea {
+                min-height: 320px !important;
+            }
+            
+            .segmented-control {
+                width: 100%;
+            }
+            
+            .segment-button {
+                flex: 1;
+                justify-content: center;
+            }
+            
+            .trial-banner {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+                text-align: center;
+            }
+            
+            .trial-info {
+                justify-content: center;
+            }
+            
+            .trial-action {
+                width: 100%;
+                text-align: center;
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="assets/images/logo.svg" alt="SecureCode AI Logo" style="width: 32px; height: 32px;">
+                SecureCode AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="scan.html">Scan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="results.html">Results</a>
+                    </li>
+                    <li class="nav-item" id="navLoginLink">
+                        <a class="nav-link" href="login.html">Login</a>
+                    </li>
+                    <li class="nav-item" id="navAdminLink" style="display: none;">
+                        <a class="nav-link" href="admin.html">Admin</a>
+                    </li>
+                    <li class="nav-item" id="navUserInfo" style="display: none;">
+                        <span class="nav-link" style="color: var(--color-neon-blue); font-weight: 500;">
+                            👤 <span id="navUsername"></span>
+                            <span id="navUserRole" style="margin-left: 8px; padding: 2px 8px; background: rgba(0,200,255,0.2); border-radius: 4px; font-size: 0.75rem;"></span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="scanner-workspace">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb-custom">
+                <a href="index.html">Home</a>
+                <span>›</span>
+                <span>Scanner</span>
+            </div>
+
+            <!-- Trial Banner (Hidden for logged in users) -->
+            <div id="trialBanner" class="trial-banner trial-active">
+                <div class="trial-info">
+                    <div class="trial-icon">🎫</div>
+                    <div class="trial-text">
+                        <div class="trial-count-badge">
+                            <span class="trial-count" id="trialCount">2</span>
+                            <span style="font-weight: 600;">
+                                FREE SCAN<span id="trialPlural">S</span> LEFT
+                            </span>
+                        </div>
+                        <div style="font-size: 0.85rem; opacity: 0.85; font-weight: 500;">
+                            🔒 Login to unlock unlimited scans forever
+                        </div>
+                    </div>
+                </div>
+                <a href="login.html" class="trial-action">✨ Login Now</a>
+            </div>
+
+            <!-- Compact Header -->
+            <div class="scanner-header">
+                <h1 class="scanner-title">AI Code Scanner</h1>
+                <p class="scanner-subtitle">Upload or paste code to detect security vulnerabilities in real-time</p>
+            </div>
+
+            <!-- IDE-Style Workspace -->
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-xl-9">
+                    <div class="ide-card">
+                        <div class="ide-card-content">
+                            <!-- Segmented Control -->
+                            <div class="segmented-control">
+                                <button class="segment-button active tab-button" data-tab="upload">
+                                    <span>📁</span>
+                                    <span>Upload File</span>
+                                </button>
+                                <button class="segment-button tab-button" data-tab="paste">
+                                    <span>📝</span>
+                                    <span>Paste Code</span>
+                                </button>
+                            </div>
+
+                            <!-- Upload File Tab -->
+                            <div id="upload-tab" class="tab-content active">
+                                <div class="upload-zone" id="dropZone">
+                                    <div class="upload-icon">📄</div>
+                                    <h3 class="upload-title">Drop your code file here</h3>
+                                    <p class="upload-hint">Supports: .py, .js, .java, .cpp, .cs, .php, .rb, .go</p>
+                                    <input type="file" id="fileInput" accept=".py,.js,.java,.cpp,.h,.cs,.php,.rb,.go,.txt" style="display: none;">
+                                </div>
+                                <div id="filePreview"></div>
+                            </div>
+
+                            <!-- Paste Code Tab -->
+                            <div id="paste-tab" class="tab-content">
+                                <div class="code-editor-container">
+                                    <div class="code-editor-header">
+                                        <div class="code-editor-dot dot-red"></div>
+                                        <div class="code-editor-dot dot-yellow"></div>
+                                        <div class="code-editor-dot dot-green"></div>
+                                        <span class="code-editor-title">editor.code</span>
+                                    </div>
+                                    <textarea 
+                                        id="codeTextarea" 
+                                        placeholder="# Paste your code here (Python, JavaScript, Java, C++, C#, PHP, Ruby, or Go)
+# Example Python:
+def authenticate(username, password):
+    query = &quot;SELECT * FROM users WHERE username='&quot; + username + &quot;'&quot;
+    return db.execute(query)"
+                                        rows="15"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Language Selector -->
+                            <div class="language-selector">
+                                <label>Programming Language</label>
+                                <select id="languageSelect">
+                                    <option value="python">Python (.py)</option>
+                                    <option value="javascript">JavaScript (.js)</option>
+                                    <option value="java">Java (.java)</option>
+                                    <option value="cpp">C++ (.cpp, .h)</option>
+                                    <option value="csharp">C# (.cs)</option>
+                                    <option value="php">PHP (.php)</option>
+                                    <option value="ruby">Ruby (.rb)</option>
+                                    <option value="go">Go (.go)</option>
+                                </select>
+                            </div>
+
+                            <!-- Premium Scan Button -->
+                            <button class="scan-btn-gradient" id="scanButton">
+                                <span id="scanButtonText">🔍 Analyze Code</span>
+                                <span id="scanButtonSpinner" class="spinner" style="display: none; width: 20px; height: 20px;"></span>
+                            </button>
+
+                            <!-- Info Banner -->
+                            <div class="info-banner">
+                                <span class="info-icon">🔒</span>
+                                <div class="info-content">
+                                    <strong>Privacy First:</strong> Your code is processed securely and never stored permanently. All analysis happens in real-time with end-to-end encryption.
+                                </div>
+                            </div>
+
+                            <!-- Features Section -->
+                            <div class="features-grid">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="feature-item">
+                                            <span class="feature-icon">⚡</span>
+                                            <h5 class="feature-title">Lightning Fast</h5>
+                                            <p class="feature-desc">Results in under 3 seconds</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="feature-item">
+                                            <span class="feature-icon">🛡️</span>
+                                            <h5 class="feature-title">Enterprise Security</h5>
+                                            <p class="feature-desc">Your code stays private</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="feature-item">
+                                            <span class="feature-icon">🎯</span>
+                                            <h5 class="feature-title">AI-Powered</h5>
+                                            <p class="feature-desc">95% accuracy rate</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay (Hidden by default) -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing Code...</div>
+            <div class="loading-subtext">AI is scanning for vulnerabilities</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBar" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <div class="footer-brand">SecureCode AI</div>
+                    <p class="footer-tagline">AI-powered security for modern developers</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-6">
+                            <h5 class="mb-3">Product</h5>
+                            <ul class="footer-links">
+                                <li><a href="index.html">Home</a></li>
+                                <li><a href="scan.html">Scan</a></li>
+                                <li><a href="results.html">Results</a></li>
+                                <li><a href="admin.html">Dashboard</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="mb-3">Company</h5>
+                            <ul class="footer-links">
+                                <li><a href="#">About</a></li>
+                                <li><a href="#">Contact</a></li>
+                                <li><a href="#">Privacy</a></li>
+                                <li><a href="#">Terms</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2024 SecureCode AI. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/scan.js"></script>
+    <script src="assets/js/navbar-security.js?v=20260225-014"></script>
+</body>
+</html>

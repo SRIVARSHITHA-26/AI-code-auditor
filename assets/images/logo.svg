@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00C8FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7B5AF1;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Shield Shape -->
+  <path d="M50 10 L85 25 L85 50 Q85 75 50 90 Q15 75 15 50 L15 25 Z" 
+        fill="url(#logoGradient)" 
+        opacity="0.2" 
+        filter="url(#glow)"/>
+  
+  <path d="M50 10 L85 25 L85 50 Q85 75 50 90 Q15 75 15 50 L15 25 Z" 
+        fill="none" 
+        stroke="url(#logoGradient)" 
+        stroke-width="2" 
+        filter="url(#glow)"/>
+  
+  <!-- Code Brackets -->
+  <path d="M35 35 L28 50 L35 65" 
+        fill="none" 
+        stroke="#00C8FF" 
+        stroke-width="3" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"
+        filter="url(#glow)"/>
+  
+  <path d="M65 35 L72 50 L65 65" 
+        fill="none" 
+        stroke="#00C8FF" 
+        stroke-width="3" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"
+        filter="url(#glow)"/>
+  
+  <!-- Lock Icon in Center -->
+  <rect x="45" y="48" width="10" height="12" 
+        rx="1" 
+        fill="#00C8FF" 
+        filter="url(#glow)"/>
+  
+  <path d="M43 48 L43 45 Q43 40 50 40 Q57 40 57 45 L57 48" 
+        fill="none" 
+        stroke="#00C8FF" 
+        stroke-width="2" 
+        stroke-linecap="round"
+        filter="url(#glow)"/>
+  
+  <!-- AI Circuit Lines -->
+  <circle cx="50" cy="30" r="2" fill="#7B5AF1" filter="url(#glow)"/>
+  <circle cx="35" cy="50" r="2" fill="#7B5AF1" filter="url(#glow)"/>
+  <circle cx="65" cy="50" r="2" fill="#7B5AF1" filter="url(#glow)"/>
+  <circle cx="50" cy="70" r="2" fill="#7B5AF1" filter="url(#glow)"/>
+  
+  <line x1="50" y1="30" x2="50" y2="40" stroke="#7B5AF1" stroke-width="1" opacity="0.5"/>
+  <line x1="35" y1="50" x2="43" y2="50" stroke="#7B5AF1" stroke-width="1" opacity="0.5"/>
+  <line x1="65" y1="50" x2="57" y2="50" stroke="#7B5AF1" stroke-width="1" opacity="0.5"/>
+  <line x1="50" y1="60" x2="50" y2="70" stroke="#7B5AF1" stroke-width="1" opacity="0.5"/>
+</svg>

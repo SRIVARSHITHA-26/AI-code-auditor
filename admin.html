@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Dashboard - SecureCode AI Analytics">
+    <title>Admin Dashboard - SecureCode AI</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+    <!-- CRITICAL: Immediate authentication check - runs before anything else -->
+    <script>
+        (function() {
+            'use strict';
+            console.log('🔒 Admin page - running immediate auth check...');
+            
+            // Synchronous check - if no auth data, redirect immediately
+            const isAdminLoggedIn = localStorage.getItem('isAdminLoggedIn');
+            const adminUserId = localStorage.getItem('adminUserId');
+            const userRole = localStorage.getItem('userRole');
+            
+            console.log('📋 Immediate check values:');
+            console.log('  - isAdminLoggedIn:', isAdminLoggedIn);
+            console.log('  - adminUserId:', adminUserId);
+            console.log('  - userRole:', userRole);
+            
+            if (isAdminLoggedIn !== 'true' || !adminUserId || userRole !== 'admin') {
+                console.error('❌ Unauthorized access attempt blocked - redirecting to login');
+                sessionStorage.setItem('loginMessage', '🔒 Admin access denied. Please log in with admin credentials.');
+                window.location.replace('login.html');
+                // Stop page execution
+                document.write('');
+                throw new Error('Authentication required');
+            }
+            
+            console.log('✅ Immediate auth check passed');
+        })();
+    </script>
+    
+    <!-- Authentication Gate - Hides everything until verified -->
+    <div id="authGate" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 999999;
+    ">
+        <div style="text-align: center;">
+            <div style="
+                width: 60px;
+                height: 60px;
+                border: 4px solid rgba(0, 123, 255, 0.2);
+                border-top: 4px solid #007bff;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 20px;
+            "></div>
+            <p style="color: #fff; font-size: 1.1rem; margin: 0;">🔒 Verifying credentials...</p>
+            <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-top: 10px;">Please wait</p>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Hide all admin content until authenticated */
+        .admin-workspace {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in;
+        }
+        .admin-workspace.authenticated {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+    
+    <div class="admin-workspace" id="adminContent">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-floating">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <img src="assets/images/logo.svg" alt="SecureCode AI Logo" style="width: 32px; height: 32px;">
+                SecureCode AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="scan.html">Scan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="results.html">Results</a>
+                    </li>
+                    <li class="nav-item" id="navLoginLink">
+                        <a class="nav-link" href="login.html">Login</a>
+                    </li>
+                    <li class="nav-item" id="navUserInfo" style="display: none;">
+                        <span class="nav-link" style="cursor: default;">
+                            <span style="color: var(--metric-green);">●</span> <span id="navUsername"></span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 d-none d-lg-block p-0">
+                <div class="admin-sidebar">
+                    <h5 class="mb-4 px-3" style="color: var(--metric-blue); font-weight: 600; font-size: 1.1rem;">Admin Panel</h5>
+                    <ul class="admin-sidebar-menu" id="adminMenu">
+                        <li><a href="#" class="active" data-section="dashboard">📊 Dashboard</a></li>
+                        <li><a href="#" data-section="live-monitor">⚡ Live Monitor</a></li>
+                        <li><a href="#" data-section="vulnerabilities">🛡️ Vulnerabilities</a></li>
+                        <li><a href="#" data-section="users">👥 Users</a></li>
+                        <li><a href="#" data-section="scans">🔍 Scans</a></li>
+                        <li><a href="#" data-section="analytics">📈 Analytics</a></li>
+                        <li><a href="#" data-section="audit-logs">📋 Audit Logs</a></li>
+                        <li style="margin-top: 2rem;"><a href="#" id="logoutButton">🚪 Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <div class="col-lg-10">
+                <div class="section" style="padding: 3rem 2rem;">
+                    <div class="container-fluid">
+                        <!-- Dashboard Section -->
+                        <div id="dashboardSection" class="admin-section active">
+                            <!-- Header -->
+                            <div class="mb-5">
+                                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.75rem;">Dashboard Overview</h1>
+                                <p class="text-muted-custom" style="font-size: 1.05rem;">Monitor system performance and security metrics</p>
+                            </div>
+
+                            <!-- Stats Cards -->
+                            <div class="row g-4 mb-5">
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="metric-card blue">
+                                        <span class="metric-icon">🔍</span>
+                                        <span class="metric-value" id="totalScans">0</span>
+                                        <div class="metric-label">Total Scans</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="metric-card red">
+                                        <span class="metric-icon">⚠️</span>
+                                        <span class="metric-value" id="totalVulnerabilities">0</span>
+                                        <div class="metric-label">Vulnerabilities Found</div>
+                                        <div class="metric-trend">
+                                            <span style="color: var(--status-success);">↓ 8%</span> from last month
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="metric-card purple">
+                                        <span class="metric-icon">👥</span>
+                                        <span class="metric-value" id="totalUsers">0</span>
+                                        <div class="metric-label">Total Users</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="metric-card red">
+                                        <span class="metric-icon">🔴</span>
+                                        <span class="metric-value" id="criticalIssues">0</span>
+                                        <div class="metric-label">Critical Issues</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        <!-- Charts Row -->
+                        <div class="row g-4 mb-5">
+                            <!-- Vulnerability Trends Chart -->
+                            <div class="col-lg-8">
+                                <div class="chart-container">
+                                    <h4 class="chart-title">Vulnerability Trends (Last 7 Days)</h4>
+                                    <canvas id="trendChart" style="max-height: 250px;"></canvas>
+                                    <p class="text-muted text-center mt-3" style="font-size: 0.85rem; margin-bottom: 0;">
+                                        Daily vulnerability detection count
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Severity Distribution -->
+                            <div class="col-lg-4">
+                                <div class="chart-container">
+                                    <h4 class="chart-title">Severity Distribution</h4>
+                                    <div style="padding: 1rem 0;">
+                                        <div style="margin-bottom: 1.5rem;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                                <span style="font-weight: 600; font-size: 0.95rem;">High</span>
+                                                <span style="color: var(--metric-red); font-weight: 600;">23%</span>
+                                            </div>
+                                            <div style="background: var(--metric-red-bg); height: 12px; border-radius: 6px; overflow: hidden;">
+                                                <div style="background: var(--metric-red); height: 100%; width: 23%; border-radius: 6px; transition: width 0.6s ease;"></div>
+                                            </div>
+                                        </div>
+                                        <div style="margin-bottom: 1.5rem;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                                <span style="font-weight: 600; font-size: 0.95rem;">Medium</span>
+                                                <span style="color: var(--status-warning); font-weight: 600;">47%</span>
+                                            </div>
+                                            <div style="background: var(--status-warning-bg); height: 12px; border-radius: 6px; overflow: hidden;">
+                                                <div style="background: var(--status-warning); height: 100%; width: 47%; border-radius: 6px; transition: width 0.6s ease;"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                                <span style="font-weight: 600; font-size: 0.95rem;">Low</span>
+                                                <span style="color: var(--status-success); font-weight: 600;">30%</span>
+                                            </div>
+                                            <div style="background: var(--status-success-bg); height: 12px; border-radius: 6px; overflow: hidden;">
+                                                <div style="background: var(--status-success); height: 100%; width: 30%; border-radius: 6px; transition: width 0.6s ease;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Scans Table -->
+                        <div class="table-container">
+                            <div style="padding: 2rem;">
+                                <h4 class="chart-title" style="margin-bottom: 1.5rem;">Recent Scans</h4>
+                                <div style="overflow-x: auto;">
+                                    <table class="table-custom">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>File</th>
+                                                <th>Language</th>
+                                                <th>Issues Found</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentScans">
+                                            <tr>
+                                                <td colspan="6" class="text-center" style="opacity: 0.6;">Loading recent scans...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                        <!-- End Dashboard Section -->
+
+                        <!-- Live Monitor Section -->
+                        <div id="live-monitorSection" class="admin-section" style="display: none;">
+                            <div class="mb-5">
+                                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.75rem;">⚡ Live Scan Monitor</h1>
+                                <p style="color: var(--text-secondary); font-size: 1.05rem;">Real-time monitoring of active security scans</p>
+                            </div>
+                            
+                            <!-- Active Scans Monitor -->
+                            <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 style="font-size: 1.35rem; font-weight: 600; margin: 0;">Active Scans</h4>
+                                    <a href="scan.html" class="btn-primary-custom" style="text-decoration: none;">+ New Scan</a>
+                                </div>
+                                <div id="liveScansContainer">
+                                    <p class="text-center py-5" style="color: var(--text-secondary);">
+                                        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📊</span>
+                                        Monitoring for active scans...
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Scan Activity -->
+                            <div class="glass-panel" style="padding: 2rem;">
+                                <h4 style="font-size: 1.35rem; font-weight: 600; margin-bottom: 1.5rem;">Recent Scan Activity</h4>
+                                <div id="recentScansActivity">
+                                    <p class="text-center py-4" style="color: var(--text-secondary);">Loading recent scans...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vulnerabilities Section -->
+                        <div id="vulnerabilitiesSection" class="admin-section">
+                            <div class="mb-5">
+                                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.75rem;">Vulnerability Definitions</h1>
+                                <p style="color: var(--text-secondary); font-size: 1.05rem;">Manage vulnerability types and descriptions used by the scanner</p>
+                            </div>
+                            <div class="glass-panel" style="padding: 2rem;">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 style="font-size: 1.35rem; font-weight: 600; margin: 0;">Vulnerability Types</h4>
+                                    <button class="btn-primary-custom" id="addVulnButton">+ Add Vulnerability</button>
+                                </div>
+                                <div class="table-container" style="border: none; background: transparent;">
+                                    <table class="table" id="vulnerabilitiesTable">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Type</th>
+                                                <th>Severity</th>
+                                                <th>Description</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scans Section -->
+                        <div id="scansSection" class="admin-section">
+                            <div class="mb-5">
+                                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.75rem;">Scan Management</h1>
+                                <p style="color: var(--text-secondary); font-size: 1.05rem;">View and manage all security scans</p>
+                            </div>
+                            <div class="glass-panel" style="padding: 2rem;">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 style="font-size: 1.35rem; font-weight: 600; margin: 0;">All Scans</h4>
+                                    <a href="scan.html" class="btn-primary-custom" style="text-decoration: none;">+ New Scan</a>
+                                </div>
+                                <div id="scansTableContainer">
+                                    <p class="text-center py-5" style="color: var(--text-secondary);">Loading scans...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Users Section -->
+                        <div id="usersSection" class="admin-section">
+                            <div class="mb-5">
+                                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.75rem;">User Management</h1>
+                                <p style="color: var(--text-secondary); font-size: 1.05rem;">Manage user accounts and permissions</p>
+                            </div>
+                            <div class="glass-panel" style="padding: 2rem;">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 style="font-size: 1.35rem; font-weight: 600; margin: 0;">All Users</h4>
+                                </div>
+                                <div class="alert-custom info mb-4">
+                                    <span style="font-size: 1.25rem;">ℹ️</span>
+                                    <div style="font-size: 0.95rem;">
+                                        <strong>User Management:</strong> Restrict or unrestrict users to control their access to scanning functionality. Admin users cannot be restricted or deleted.
+                                    </div>
+                                </div>
+                                <div class="table-container" style="border: none; background: transparent;">
+                                    <table class="table" id="usersTable">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Username</th>
+                                                <th>Email</th>
+                                                <th>Role</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td colspan="6" class="text-center">Loading...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Section -->
+                        <div id="analyticsSection" class="admin-section">
+                            <div class="mb-5">
+                                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.75rem;">Analytics Dashboard</h1>
+                                <p style="color: var(--text-secondary); font-size: 1.05rem;">Data-driven insights and trends</p>
+                            </div>
+                            <!-- Charts will be dynamically generated by analytics.js module -->
+                        </div>
+
+                        <!-- Audit Logs Section -->
+                        <div id="audit-logsSection" class="admin-section">
+                            <!-- Content will be dynamically generated by audit.js module -->
+                        </div>
+
+                        <!-- Settings Section -->
+                        <div id="settingsSection" class="admin-section">
+                            <div class="mb-4">
+                                <h1>System Settings</h1>
+                                <p style="color: var(--text-secondary);">Configure application settings and preferences</p>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="glass-panel" style="padding: 2rem;">
+                                        <h4 class="mb-3">🔐 Security Settings</h4>
+                                        <div class="mb-3">
+                                            <label class="form-label">Session Timeout (minutes)</label>
+                                            <input type="number" class="form-control" value="30">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Max Login Attempts</label>
+                                            <input type="number" class="form-control" value="5">
+                                        </div>
+                                        <button class="btn-primary-custom">Save Changes</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="glass-panel" style="padding: 2rem;">
+                                        <h4 class="mb-3">🔍 Scan Settings</h4>
+                                        <div class="mb-3">
+                                            <label class="form-label">Default Scan Depth</label>
+                                            <select class="form-control">
+                                                <option>Standard</option>
+                                                <option>Deep</option>
+                                                <option>Quick</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Max File Size (MB)</label>
+                                            <input type="number" class="form-control" value="10">
+                                        </div>
+                                        <button class="btn-primary-custom">Save Changes</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications Section -->
+                        <div id="notificationsSection" class="admin-section">
+                            <div class="mb-4">
+                                <h1>Notifications</h1>
+                                <p style="color: var(--text-secondary);">System alerts and updates</p>
+                            </div>
+                            <div class="glass-panel" style="padding: 2rem;">
+                                <h4 class="mb-4">🔔 Recent Notifications</h4>
+                                <div class="alert-custom warning mb-3">
+                                    <span style="font-size: 1.25rem;">⚠️</span>
+                                    <div>
+                                        <strong>High Severity Alert:</strong> 5 critical vulnerabilities detected in recent scan
+                                        <div style="font-size: 0.85rem; opacity: 0.7; margin-top: 4px;">2 minutes ago</div>
+                                    </div>
+                                </div>
+                                <div class="alert-custom info mb-3">
+                                    <span style="font-size: 1.25rem;">ℹ️</span>
+                                    <div>
+                                        <strong>System Update:</strong> New vulnerability definitions have been added
+                                        <div style="font-size: 0.85rem; opacity: 0.7; margin-top: 4px;">1 hour ago</div>
+                                    </div>
+                                </div>
+                                <div class="alert-custom success mb-3">
+                                    <span style="font-size: 1.25rem;">✅</span>
+                                    <div>
+                                        <strong>Scan Complete:</strong> auth.py scan completed successfully
+                                        <div style="font-size: 0.85rem; opacity: 0.7; margin-top: 4px;">3 hours ago</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div><!-- Close container-fluid -->
+    </div><!-- Close admin-workspace -->
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-copyright">
+                &copy; 2025 SecureCode AI. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content glass-panel-strong">
+                <div class="modal-header" style="border-bottom: 1px solid var(--glass-border);">
+                    <h5 class="modal-title">Add New User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="addUserError" class="alert alert-danger" style="display: none;"></div>
+                    <div id="addUserSuccess" class="alert alert-success" style="display: none;"></div>
+                    
+                    <form id="addUserForm">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="newUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="newEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="newPassword" required minlength="6">
+                            <small style="color: var(--text-secondary);">Minimum 6 characters</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <select class="form-control" id="newRole">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--glass-border);">
+                    <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn-primary-custom" id="saveUserBtn">Create User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js for modern charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Custom JS - Load in order (with cache busting) -->
+    <script src="assets/js/api.js?v=20260225-011"></script>
+    <script src="assets/js/dashboard.js?v=20260225-011"></script>
+    <script src="assets/js/users.js?v=20260225-011"></script>
+    <script src="assets/js/scans.js?v=20260225-011"></script>
+    <script src="assets/js/vulnerabilities.js?v=20260225-011"></script>
+    <script src="assets/js/analytics.js?v=20260225-011"></script>
+    <script src="assets/js/alerts.js?v=20260225-011"></script>
+    <script src="assets/js/audit.js?v=20260225-011"></script>
+    <script src="assets/js/main.js?v=20260225-011"></script>
+    <script src="assets/js/admin.js?v=20260225-011"></script>
+    
+    <!-- Admin UI/UX Enhancements -->
+    <script src="assets/js/admin-enhancements.js?v=20260225-011"></script>
+    
+    <!-- Navbar Security -->
+    <script src="assets/js/navbar-security.js?v=20260225-014"></script>
+</body>
+</html>

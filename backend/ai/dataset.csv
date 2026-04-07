@@ -1,0 +1,23 @@
+type,code_snippet,is_vulnerable,label
+sql_injection,"cursor.execute('SELECT * FROM users WHERE id=' + user_id)",1,SQL Injection
+sql_injection,"cursor.execute(f'SELECT * FROM users WHERE name={username}')",1,SQL Injection
+sql_injection,"cursor.execute('SELECT * FROM users WHERE id=?', (user_id,))",0,SAFE
+xss,"element.innerHTML = userInput",1,XSS
+xss,"document.write(userData)",1,XSS
+xss,"element.textContent = userInput",0,SAFE
+dangerous_function,"eval(user_input)",1,Dangerous Function
+dangerous_function,"exec(code_from_user)",1,Dangerous Function
+dangerous_function,"os.system('rm -rf ' + filename)",1,Dangerous Function
+dangerous_function,"subprocess.run(['ls', '-la'], shell=False)",0,SAFE
+broken_auth,"password = 'hardcoded123'",1,Broken Authentication
+broken_auth,"api_key = 'sk_live_abcd1234'",1,Broken Authentication
+broken_auth,"password = input('Enter password: ')",0,SAFE
+insecure_api,"fetch('http://api.example.com/' + userInput)",1,Insecure API
+insecure_api,"axios.get('http://unsafe.com/data')",1,Insecure API
+insecure_api,"fetch('https://api.example.com/data')",0,SAFE
+buffer_overflow,"strcpy(buffer, user_input)",1,Buffer Overflow
+buffer_overflow,"memcpy(dest, src, 1000)",1,Buffer Overflow
+buffer_overflow,"strncpy(buffer, user_input, sizeof(buffer))",0,SAFE
+safe_code,"def add(a, b): return a + b",0,SAFE
+safe_code,"const greeting = 'Hello World'",0,SAFE
+safe_code,"console.log('Application started')",0,SAFE

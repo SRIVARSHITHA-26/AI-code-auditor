@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Security Analysis Dashboard" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Security Analysis - SecureCode AI</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    />
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+
+    <style>
+        /* ==================== MODERN SECURITY DASHBOARD - LIGHT THEME ==================== */
+        
+        :root {
+            /* Light Theme Colors */
+            --dashboard-bg: #F8FAFC;
+            --dashboard-secondary-bg: #F1F5F9;
+            --dashboard-card-bg: #FFFFFF;
+            --dashboard-accent-cyan: #3B82F6;
+            --dashboard-accent-purple: #8B5CF6;
+            --dashboard-accent-red: #DC2626;
+            --dashboard-accent-orange: #EA580C;
+            --dashboard-accent-green: #059669;
+            --dashboard-text-primary: #1E293B;
+            --dashboard-text-secondary: #64748B;
+            --dashboard-border-subtle: #E2E8F0;
+        }
+        
+        body {
+            background: var(--dashboard-bg);
+            font-family: 'Inter', sans-serif;
+            color: var(--dashboard-text-primary);
+            min-height: 100vh;
+        }
+        
+        /* ==================== DASHBOARD LAYOUT ==================== */
+        
+        .security-dashboard {
+            padding: 2.5rem 0;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* ==================== HEADER SECTION ==================== */
+        
+        .dashboard-masthead {
+            margin-bottom: 2rem;
+        }
+        
+        .masthead-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--dashboard-accent-cyan) 0%, var(--dashboard-accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .masthead-meta {
+            color: var(--dashboard-text-secondary);
+            font-size: 0.9375rem;
+            font-weight: 500;
+        }
+        
+        /* ==================== METRICS GRID ==================== */
+        
+        .metrics-grid {
+            margin-bottom: 2.5rem;
+        }
+        
+        .metric-card {
+            background: var(--dashboard-card-bg);
+            border: 1px solid var(--dashboard-border-subtle);
+            border-radius: 16px;
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--dashboard-accent-cyan), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.15);
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--dashboard-text-secondary);
+        }
+        
+        .metric-total .metric-value { color: var(--dashboard-accent-cyan); }
+        .metric-high .metric-value { color: var(--dashboard-accent-red); }
+        .metric-medium .metric-value { color: var(--dashboard-accent-orange); }
+        .metric-low .metric-value { color: var(--dashboard-accent-green); }
+        
+        /* ==================== WORKSPACE GRID ==================== */
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ==================== VULNERABILITY EXPLORER ==================== */
+        
+        .explorer-panel {
+            background: var(--dashboard-card-bg);
+            border: 1px solid var(--dashboard-border-subtle);
+            border-radius: 20px;
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .panel-header {
+            padding: 1.75rem 1.5rem;
+            border-bottom: 1px solid var(--dashboard-border-subtle);
+            background: rgba(59, 130, 246, 0.04);
+        }
+        
+        .panel-header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--dashboard-accent-cyan);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .panel-header-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--dashboard-accent-cyan), var(--dashboard-accent-purple));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        
+        .vulnerabilities-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.25rem;
+        }
+        
+        /* ==================== VULNERABILITY CARDS ==================== */
+        
+        .vuln-item,
+        .vulnerability-card {
+            background: var(--dashboard-secondary-bg);
+            border: 1px solid var(--dashboard-border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .vuln-item:hover,
+        .vulnerability-card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateX(8px);
+            box-shadow: -4px 0 0 0 var(--dashboard-accent-cyan), 0 8px 16px rgba(59, 130, 246, 0.15);
+        }
+        
+        .vuln-item.active,
+        .vulnerability-card.active {
+            background: rgba(59, 130, 246, 0.10);
+            border-color: var(--dashboard-accent-cyan);
+            box-shadow: -4px 0 0 0 var(--dashboard-accent-cyan), 0 12px 24px rgba(59, 130, 246, 0.25);
+            transform: translateX(8px);
+        }
+        
+        .vulnerability-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .vulnerability-type {
+            font-weight: 700;
+            font-size: 0.9375rem;
+            color: var(--dashboard-text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .vulnerability location {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.8125rem;
+            color: var(--dashboard-text-secondary);
+        }
+        
+        /* ==================== BADGES ==================== */
+        
+        .badge-severity {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .badge-critical,
+        .badge-high {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--dashboard-accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .badge-medium {
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--dashboard-accent-orange);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+        
+        .badge-low {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--dashboard-accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        /* ==================== INTELLIGENCE WORKSPACE ==================== */
+        
+        .workspace {
+            background: var(--dashboard-card-bg);
+            border: 1px solid var(--dashboard-border-subtle);
+            border-radius: 20px;
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .workspace-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* ==================== CODE VIEWER ==================== */
+        
+        .code-viewer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid var(--dashboard-border-subtle);
+            min-height: 0;
+        }
+        
+        .code-viewer {
+            flex: 1;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.75;
+            color: #334155;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .code-viewer-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--dashboard-text-secondary);
+            gap: 1rem;
+        }
+        
+        .code-viewer-empty-icon {
+            font-size: 3.5rem;
+            opacity: 0.3;
+        }
+        
+        .code-line {
+            display: flex;
+            gap: 1.5rem;
+            padding-left: 1rem;
+        }
+        
+        .line-number {
+            min-width: 45px;
+            text-align: right;
+            color: #94A3B8;
+            user-select: none;
+            font-weight: 600;
+        }
+        
+        .code-line-highlight {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.12), rgba(59, 130, 246, 0.04));
+            border-left: 3px solid var(--dashboard-accent-cyan);
+            margin: 0 -1.5rem;
+            padding: 0.125rem 1.5rem 0.125rem calc(1.5rem - 3px);
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { background: linear-gradient(90deg, rgba(59, 130, 246, 0.12), rgba(59, 130, 246, 0.04)); }
+            50% { background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), rgba(59, 130, 246, 0.08)); }
+        }
+        
+        /* ==================== AI RECOMMENDATION BOX ==================== */
+        
+        .ai-box {
+            max-height: 0;
+            overflow: hidden;
+            background: #F5F3FF;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .ai-box.expanded {
+            max-height: 400px;
+        }
+        
+        .ai-box-content {
+            padding: 2rem;
+        }
+        
+        .ai-section-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--dashboard-accent-purple);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(168, 85, 247, 0.2);
+        }
+        
+        .ai-description {
+            color: var(--dashboard-text-primary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-size: 0.9375rem;
+        }
+        
+        .fix-section {
+            margin-top: 1.5rem;
+        }
+        
+        .fix-label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--dashboard-accent-green);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .fix-code {
+            background: #F8FAFC;
+            border: 1px solid #D1FAE5;
+            border-left: 4px solid var(--dashboard-accent-green);
+            border-radius: 10px;
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8125rem;
+            color: #334155;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+        
+        .ai-action-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--dashboard-accent-cyan), var(--dashboard-accent-purple));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+        
+        .ai-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.5);
+        }
+        
+        /* ==================== ACTION BUTTONS ==================== */
+        
+        .dashboard-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+        
+        .action-btn-primary {
+            background: linear-gradient(135deg, var(--dashboard-accent-cyan), var(--dashboard-accent-purple));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+        
+        .action-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.5);
+            color: white;
+        }
+        
+        .action-btn-secondary {
+            background: var(--dashboard-card-bg);
+            border: 1px solid var(--dashboard-border-subtle);
+            color: var(--dashboard-text-primary);
+        }
+        
+        .action-btn-secondary:hover {
+            border-color: var(--dashboard-accent-cyan);
+            color: var(--dashboard-text-primary);
+            transform: translateY(-2px);
+        }
+        
+        /* ==================== SCROLLBAR STYLING ==================== */
+        
+        .vulnerabilities-list::-webkit-scrollbar,
+        .code-viewer::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .vulnerabilities-list::-webkit-scrollbar-track,
+        .code-viewer::-webkit-scrollbar-track {
+            background: rgba(226, 232, 240, 1);
+        }
+        
+        .vulnerabilities-list::-webkit-scrollbar-thumb,
+        .code-viewer::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 4px;
+        }
+        
+        .vulnerabilities-list::-webkit-scrollbar-thumb:hover,
+        .code-viewer::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="assets/images/logo.svg" alt="SecureCode AI Logo" width="32" />
+                <span class="fw-bold">SecureCode AI</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav gap-3">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="scan.html">Scan</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="results.html">Results</a></li>
+                    <li class="nav-item" id="navLoginLink"><a class="nav-link" href="login.html">Login</a></li>
+                    <li class="nav-item" id="navAdminLink" style="display: none;"><a class="nav-link" href="admin.html">Admin</a></li>
+                    <li class="nav-item" id="navUserInfo" style="display: none;">
+                        <span class="nav-link" style="color: var(--dashboard-accent-cyan); font-weight: 500;">
+                            👤 <span id="navUsername"></span>
+                            <span id="navUserRole" style="margin-left: 8px; padding: 2px 8px; background: rgba(59,130,246,0.2); border-radius: 4px; font-size: 0.75rem;"></span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Security Analysis Dashboard -->
+    <div class="security-dashboard">
+        <div class="container-fluid px-4">
+            
+            <!-- Dashboard Header -->
+            <div class="dashboard-masthead">
+                <h1 class="masthead-title">Security Analysis Report</h1>
+                <p id="scanInfo" class="masthead-meta">Loading scan data...</p>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="row g-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="metric-card metric-total">
+                            <div class="metric-value" id="totalIssues">0</div>
+                            <div class="metric-label">Total Findings</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="metric-card metric-high">
+                            <div class="metric-value" id="highIssues">0</div>
+                            <div class="metric-label">High Risk</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="metric-card metric-medium">
+                            <div class="metric-value" id="mediumIssues">0</div>
+                            <div class="metric-label">Medium Risk</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="metric-card metric-low">
+                            <div class="metric-value" id="lowIssues">0</div>
+                            <div class="metric-label">Low Risk</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Workspace -->
+            <div class="row g-4 mb-4">
+                <!-- Vulnerability Explorer -->
+                <div class="col-lg-4">
+                    <div class="explorer-panel">
+                        <div class="panel-header">
+                            <h2 class="panel-header-title">
+                                <span class="panel-header-icon">⚠</span>
+                                <span>Vulnerability Explorer</span>
+                            </h2>
+                        </div>
+                        <div class="vulnerabilities-list" id="vulnerabilityList">
+                            <!-- Vulnerabilities injected by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intelligence Workspace -->
+                <div class="col-lg-8">
+                    <div class="workspace">
+                        <div class="panel-header">
+                            <h2 class="panel-header-title">
+                                <span class="panel-header-icon">💻</span>
+                                <span>Intelligence Workspace</span>
+                            </h2>
+                        </div>
+                        
+                        <div class="workspace-section">
+                            <!-- Code Viewer -->
+                            <div class="code-viewer-container">
+                                <div id="codeViewer" class="code-viewer">
+                                    <div class="code-viewer-empty">
+                                        <div class="code-viewer-empty-icon">👈</div>
+                                        <div>Select a vulnerability to inspect the affected code</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI Recommendation Box -->
+                            <div id="aiRecommendation" class="ai-box">
+                                <div class="ai-box-content">
+                                    <h4 class="ai-section-title">
+                                        <span>🤖</span>
+                                        <span>AI Security Recommendation</span>
+                                    </h4>
+                                    <p id="vulnerabilityDescription" class="ai-description"></p>
+                                    
+                                    <div class="fix-section">
+                                        <div class="fix-label">
+                                            <span>✨</span>
+                                            <span>Suggested Remediation</span>
+                                        </div>
+                                        <pre id="secureCode" class="fix-code"></pre>
+                                    </div>
+                                    
+                                    <button id="viewDetailButton" class="ai-action-btn">
+                                        View Full Analysis →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="dashboard-actions">
+                <a href="scan.html" class="action-btn action-btn-secondary">
+                    <span>←</span>
+                    <span>New Scan</span>
+                </a>
+                <button onclick="window.print()" class="action-btn action-btn-primary">
+                    <span>📄</span>
+                    <span>Export Report</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer text-center py-4" style="margin-top: 3rem; border-top: 1px solid var(--dashboard-border-subtle);">
+        <div class="container">
+            <p style="margin: 0; color: var(--dashboard-text-secondary); font-size: 0.875rem;">
+                © 2026 SecureCode AI — Enterprise Security Analysis Platform
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/results.js"></script>
+    <script src="assets/js/navbar-security.js?v=20260225-014"></script>
+
+    <!-- Enhanced Interaction Script -->
+    <script>
+        document.addEventListener("click", (e) => {
+            const vulnItem = e.target.closest("[data-line-number]");
+            if (!vulnItem) return;
+
+            // Remove active class from all items
+            document.querySelectorAll('.vuln-item, .vulnerability-card').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Add active class to clicked item
+            vulnItem.classList.add('active');
+
+            const line = parseInt(vulnItem.dataset.lineNumber, 10);
+            if (Number.isNaN(line)) return;
+
+            const codeViewer = document.getElementById("codeViewer");
+            const aiBox = document.getElementById("aiRecommendation");
+            
+            if (!codeViewer) return;
+
+            const targetLine = codeViewer.querySelector('.code-line[data-line="' + line + '"]');
+            if (!targetLine) return;
+
+            // Smooth scroll to target line
+            const offset = targetLine.offsetTop - codeViewer.clientHeight / 3;
+            codeViewer.scrollTo({
+                top: offset < 0 ? 0 : offset,
+                behavior: "smooth",
+            });
+
+            // Remove previous highlights
+            codeViewer.querySelectorAll('.code-line-highlight').forEach(el => {
+                el.classList.remove('code-line-highlight');
+            });
+
+            // Add highlight to target line
+            targetLine.classList.add("code-line-highlight");
+            
+            // Expand AI recommendation box
+            if (aiBox) {
+                aiBox.classList.add('expanded');
+            }
+        });
+    </script>
+</body>
+</html>

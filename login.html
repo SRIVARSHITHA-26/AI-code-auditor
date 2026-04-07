@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to SecureCode AI">
+    <title>Login - SecureCode AI</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    
+    <style>
+        .back-to-home-link:hover {
+            opacity: 0.8;
+        }
+        .back-to-home-link:hover span:first-child {
+            transform: translateX(-4px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-card" style="max-width: 480px; padding: 3rem;">
+            <!-- Back to Home Link -->
+            <div style="margin-bottom: 1.5rem;">
+                <a href="index.html" class="back-to-home-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-neon-blue); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: all 0.3s ease;">
+                    <span style="font-size: 1.2rem; transition: transform 0.3s ease;">←</span>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+            
+            <div class="login-logo" style="margin-bottom: 2.5rem;">
+                <img src="assets/images/logo.svg" alt="SecureCode AI Logo" style="width: 80px; height: 80px; margin-bottom: 1.25rem;">
+                <h2 class="login-title" style="font-size: 2rem; margin-bottom: 0.75rem; font-weight: 700;">Welcome Back</h2>
+                <p class="text-muted-custom text-center" style="font-size: 1rem; margin: 0;">Sign in to continue to SecureCode AI</p>
+            </div>
+
+            <form id="loginForm">
+                <!-- Error/Success Messages -->
+                <div id="loginError" class="alert alert-danger" role="alert" style="display: none; margin-bottom: 1.5rem; padding: 1rem; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+                <div id="loginSuccess" class="alert alert-success" role="alert" style="display: none; margin-bottom: 1.5rem; padding: 1rem; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" for="username" style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem;">Username</label>
+                    <input 
+                        type="text" 
+                        class="form-control-custom" 
+                        id="username" 
+                        placeholder="Enter your username"
+                        required
+                        style="font-size: 1rem; padding: 14px 16px;"
+                    >
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" for="password" style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem;">Password</label>
+                    <div style="position: relative;">
+                        <input 
+                            type="password" 
+                            class="form-control-custom" 
+                            id="password" 
+                            placeholder="Enter your password"
+                            required
+                            style="padding: 14px 48px 14px 16px; font-size: 1rem;"
+                        >
+                        <button type="button" class="password-toggle" id="togglePassword" style="right: 14px;">
+                            <span id="eyeIcon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+                        <input type="checkbox" id="rememberMe" style="cursor: pointer; width: 16px; height: 16px;">
+                        <span style="font-size: 0.95rem;">Remember me</span>
+                    </label>
+                    <a href="#" style="font-size: 0.95rem; color: var(--color-neon-blue); font-weight: 500;">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary-custom w-100" style="height: 52px; font-size: 1rem; justify-content: center; font-weight: 600; margin-bottom: 1.5rem;">
+                    Sign In
+                </button>
+
+                <div class="form-divider" style="margin: 1.5rem 0;">
+                    <span>OR</span>
+                </div>
+
+                <a href="scan.html" class="btn-secondary-custom w-100" style="display: flex; align-items: center; justify-content: center; height: 52px; text-decoration: none; font-size: 1rem; font-weight: 600;">
+                    Continue as Guest
+                </a>
+
+                <div class="text-center" style="margin-top: 2rem;">
+                    <p style="font-size: 0.95rem; opacity: 0.7; margin: 0;">
+                        Don't have an account? 
+                        <a href="#" id="showSignup" style="color: var(--color-neon-blue); font-weight: 600;">Sign up</a>
+                    </p>
+                </div>
+            </form>
+
+            <!-- Signup Form (Hidden by default) -->
+            <form id="signupForm" style="display: none;">
+                <div class="text-center" style="margin-bottom: 2rem;">
+                    <h2 class="login-title" style="font-size: 2rem; margin-bottom: 0.75rem; font-weight: 700;">Create Account</h2>
+                    <p class="text-muted-custom" style="font-size: 1rem; margin: 0;">Join SecureCode AI today</p>
+                </div>
+
+                <!-- Error/Success Messages -->
+                <div id="signupError" class="alert alert-danger" role="alert" style="display: none; margin-bottom: 1.5rem; padding: 1rem; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+                <div id="signupSuccess" class="alert alert-success" role="alert" style="display: none; margin-bottom: 1.5rem; padding: 1rem; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" for="signupUsername" style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem;">Username</label>
+                    <input 
+                        type="text" 
+                        class="form-control-custom" 
+                        id="signupUsername" 
+                        placeholder="Choose a username"
+                        required
+                        style="font-size: 1rem; padding: 14px 16px;"
+                    >
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" for="signupEmail" style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem;">Email</label>
+                    <input 
+                        type="email" 
+                        class="form-control-custom" 
+                        id="signupEmail" 
+                        placeholder="Enter your email"
+                        required
+                        style="font-size: 1rem; padding: 14px 16px;"
+                    >
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" for="signupPassword" style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem;">Password</label>
+                    <div style="position: relative;">
+                        <input 
+                            type="password" 
+                            class="form-control-custom" 
+                            id="signupPassword" 
+                            placeholder="Create a password (min 6 characters)"
+                            required
+                            style="padding: 14px 48px 14px 16px; font-size: 1rem;"
+                        >
+                        <button type="button" class="password-toggle" id="toggleSignupPassword" style="right: 14px;">
+                            <span id="signupEyeIcon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.75rem;">
+                    <label class="form-label" for="signupConfirmPassword" style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem;">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        class="form-control-custom" 
+                        id="signupConfirmPassword" 
+                        placeholder="Confirm your password"
+                        required
+                        style="font-size: 1rem; padding: 14px 16px;"
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary-custom w-100" style="height: 52px; font-size: 1rem; justify-content: center; font-weight: 600; margin-bottom: 1.5rem;">
+                    Create Account
+                </button>
+
+                <div class="text-center">
+                    <p style="font-size: 0.95rem; opacity: 0.7; margin: 0;">
+                        Already have an account? 
+                        <a href="#" id="showLogin" style="color: var(--color-neon-blue); font-weight: 600;">Sign in</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/login.js"></script>
+    <script>
+        // Password toggle functionality
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        if (togglePassword && passwordInput && eyeIcon) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                eyeIcon.textContent = type === 'password' ? '👁️' : '🙈';
+            });
+        }
+    </script>
+</body>
+</html>

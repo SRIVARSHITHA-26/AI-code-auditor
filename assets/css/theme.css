@@ -1,0 +1,311 @@
+/**
+ * THEME.CSS - Modern SaaS Light Theme
+ * Global CSS Variables for SecureCode AI Platform
+ * Version: 2.0 - Professional Light Theme
+ */
+
+:root {
+    /* ==================== PRIMARY COLORS ==================== */
+    --primary-bg: #F8FAFC;
+    --secondary-bg: #FFFFFF;
+    --tertiary-bg: #F1F5F9;
+    
+    /* ==================== CARD & PANEL ==================== */
+    --card-bg: #FFFFFF;
+    --card-border: #E2E8F0;
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.12);
+    
+    /* ==================== ACCENT COLORS ==================== */
+    --accent-primary: #3B82F6;
+    --accent-primary-hover: #2563EB;
+    --accent-secondary: #8B5CF6;
+    --accent-secondary-hover: #7C3AED;
+    
+    /* ==================== STATUS COLORS ==================== */
+    --status-success: #10B981;
+    --status-success-bg: #ECFDF5;
+    --status-success-border: #A7F3D0;
+    
+    --status-warning: #F59E0B;
+    --status-warning-bg: #FFFBEB;
+    --status-warning-border: #FDE68A;
+    
+    --status-error: #EF4444;
+    --status-error-bg: #FEF2F2;
+    --status-error-border: #FECACA;
+    
+    --status-info: #3B82F6;
+    --status-info-bg: #EFF6FF;
+    --status-info-border: #BFDBFE;
+    
+    /* ==================== SEVERITY COLORS ==================== */
+    --severity-critical: #DC2626;
+    --severity-critical-bg: #FEF2F2;
+    --severity-critical-border: #FCA5A5;
+    
+    --severity-high: #EF4444;
+    --severity-high-bg: #FEF2F2;
+    --severity-high-border: #FECACA;
+    
+    --severity-medium: #F59E0B;
+    --severity-medium-bg: #FFFBEB;
+    --severity-medium-border: #FDE68A;
+    
+    --severity-low: #10B981;
+    --severity-low-bg: #ECFDF5;
+    --severity-low-border: #A7F3D0;
+    
+    /* ==================== TEXT COLORS ==================== */
+    --text-primary: #1E293B;
+    --text-secondary: #64748B;
+    --text-tertiary: #94A3B8;
+    --text-muted: #CBD5E1;
+    --text-white: #FFFFFF;
+    
+    /* ==================== BORDER & DIVIDER ==================== */
+    --border-light: #F1F5F9;
+    --border-default: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --border-radius-sm: 6px;
+    --border-radius-md: 10px;
+    --border-radius-lg: 16px;
+    --border-radius-xl: 20px;
+    
+    /* ==================== SPACING ==================== */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    
+    /* ==================== TYPOGRAPHY ==================== */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+    
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 1.875rem;
+    --font-size-4xl: 2.25rem;
+    
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    
+    /* ==================== SHADOWS ==================== */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+    
+    /* ==================== NAVBAR ==================== */
+    --navbar-bg: #FFFFFF;
+    --navbar-border: #E2E8F0;
+    --navbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --navbar-link: #64748B;
+    --navbar-link-hover: #1E293B;
+    --navbar-link-active: #3B82F6;
+    
+    /* ==================== BUTTON STYLES ==================== */
+    --btn-primary-bg: #3B82F6;
+    --btn-primary-hover: #2563EB;
+    --btn-primary-text: #FFFFFF;
+    
+    --btn-secondary-bg: #F1F5F9;
+    --btn-secondary-hover: #E2E8F0;
+    --btn-secondary-text: #1E293B;
+    
+    --btn-outline-border: #E2E8F0;
+    --btn-outline-hover-bg: #F8FAFC;
+    
+    /* ==================== CODE VIEWER ==================== */
+    --code-bg: #F8FAFC;
+    --code-border: #E2E8F0;
+    --code-text: #1E293B;
+    --code-line-number: #94A3B8;
+    --code-highlight-bg: #EFF6FF;
+    --code-highlight-border: #3B82F6;
+    
+    /* ==================== INPUTS & FORMS ==================== */
+    --input-bg: #FFFFFF;
+    --input-border: #E2E8F0;
+    --input-border-focus: #3B82F6;
+    --input-text: #1E293B;
+    --input-placeholder: #94A3B8;
+    
+    /* ==================== TRANSITIONS ==================== */
+    --transition-fast: 150ms ease;
+    --transition-base: 200ms ease;
+    --transition-slow: 300ms ease;
+    
+    /* ==================== Z-INDEX ==================== */
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-fixed: 1030;
+    --z-modal-backdrop: 1040;
+    --z-modal: 1050;
+    --z-popover: 1060;
+    --z-tooltip: 1070;
+}
+
+/* ==================== GLOBAL OVERRIDES ==================== */
+
+body {
+    background-color: var(--primary-bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+}
+
+/* ==================== UTILITY CLASSES ==================== */
+
+.bg-primary { background-color: var(--primary-bg); }
+.bg-secondary { background-color: var(--secondary-bg); }
+.bg-card { background-color: var(--card-bg); }
+
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-tertiary); }
+
+.border-default { border-color: var(--border-default); }
+.border-light { border-color: var(--border-light); }
+
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+.rounded-sm { border-radius: var(--border-radius-sm); }
+.rounded-md { border-radius: var(--border-radius-md); }
+.rounded-lg { border-radius: var(--border-radius-lg); }
+.rounded-xl { border-radius: var(--border-radius-xl); }
+
+/* ==================== ADMIN DASHBOARD - GLASSMORPHISM ==================== */
+:root {
+    /* Glass Effect Variables */
+    --glass-bg: rgba(255, 255, 255, 0.75);
+    --glass-bg-strong: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(226, 232, 240, 0.6);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    --glass-shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.12);
+    
+    /* Admin Panel Colors */
+    --admin-sidebar-bg: rgba(255, 255, 255, 0.8);
+    --admin-sidebar-hover: rgba(99, 102, 241, 0.1);
+    --admin-sidebar-active: rgba(99, 102, 241, 0.15);
+    --admin-sidebar-indicator: #6366f1;
+    
+    /* Metric Card Accents */
+    --metric-blue: #6366f1;
+    --metric-blue-bg: rgba(99, 102, 241, 0.1);
+    --metric-cyan: #06b6d4;
+    --metric-cyan-bg: rgba(6, 182, 212, 0.1);
+    --metric-purple: #8b5cf6;
+    --metric-purple-bg: rgba(139, 92, 246, 0.1);
+    --metric-red: #ef4444;
+    --metric-red-bg: rgba(239, 68, 68, 0.1);
+    
+    /* Chart Colors */
+    --chart-primary: #6366f1;
+    --chart-secondary: #8b5cf6;
+    --chart-tertiary: #06b6d4;
+    --chart-grid: rgba(226, 232, 240, 0.5);
+    
+    /* Animation Timings */
+    --transition-smooth: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* ==================== GLASSMORPHISM UTILITIES ==================== */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--glass-shadow);
+    transition: all var(--transition-smooth);
+}
+
+.glass-panel:hover {
+    box-shadow: var(--glass-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.glass-panel-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(20px) saturate(200%);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+}
+
+/* ==================== ADMIN WORKSPACE ==================== */
+.admin-workspace {
+    max-width: 100%;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e0e7ff 100%);
+    min-height: 100vh;
+}
+
+/* ==================== FLOATING NAVBAR ==================== */
+.navbar-floating {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: none;
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    transition: all var(--transition-base);
+}
+
+.navbar-floating.scrolled {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* ==================== METRIC ANIMATIONS ==================== */
+@keyframes countUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(99, 102, 241, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.8);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
